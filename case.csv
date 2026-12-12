@@ -1,0 +1,5 @@
+user,team,status,permission,last_used
+agent-17,Refunds,active,refund_agent,2026-12-01T10:10Z
+agent-17,Refunds,active,shift_lead,2026-12-01T11:12Z
+agent-18,Refunds,active,refund_agent,2026-12-01T10:12Z
+agent-19,Refunds,active,shift_lead,2026-12-01T10:08Z

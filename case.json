@@ -1,0 +1,24 @@
+{
+  "as_of": "2026-12-01T12:00:00Z",
+  "inherits": {
+    "refund_agent": [
+      "read",
+      "request"
+    ],
+    "shift_lead": [
+      "finance_review"
+    ],
+    "finance_review": [
+      "approve"
+    ]
+  },
+  "conflicts": [
+    [
+      "request",
+      "approve"
+    ]
+  ],
+  "protected": [
+    "read"
+  ]
+}

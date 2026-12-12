@@ -1,0 +1,68 @@
+{
+  "as_of": "2026-12-01T12:00:00+00:00",
+  "metrics": {
+    "Direct conflicts": 0,
+    "Effective conflicts": 1,
+    "Hidden identities": 1,
+    "No safe option": 0
+  },
+  "evidence": [
+    {
+      "user": "agent-17",
+      "direct": false,
+      "conflicts": [
+        [
+          "request",
+          "approve"
+        ]
+      ],
+      "paths": {
+        "refund_agent": [
+          [
+            "refund_agent"
+          ]
+        ],
+        "read": [
+          [
+            "refund_agent",
+            "read"
+          ]
+        ],
+        "request": [
+          [
+            "refund_agent",
+            "request"
+          ]
+        ],
+        "shift_lead": [
+          [
+            "shift_lead"
+          ]
+        ],
+        "finance_review": [
+          [
+            "shift_lead",
+            "finance_review"
+          ]
+        ],
+        "approve": [
+          [
+            "shift_lead",
+            "finance_review",
+            "approve"
+          ]
+        ]
+      },
+      "review": {
+        "remove_direct": [
+          "shift_lead"
+        ],
+        "lost_effective": [
+          "approve",
+          "finance_review",
+          "shift_lead"
+        ]
+      }
+    }
+  ]
+}

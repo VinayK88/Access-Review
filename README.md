@@ -6,6 +6,38 @@ Find unusual privileges within teams and separate stale grants from conflicting 
 
 [Dashboard build and tests](https://github.com/VinayK88/Access-Review/actions/workflows/tests.yml) · [Analysis](studio.py) · [Scenario tests](test_studio.py) · [CSV format](sample.csv)
 
+## Field example · Refund approval conflict
+
+A ticketing agent changed teams but retained a supervisor role. Can the agent both initiate and approve a refund?
+
+The direct check finds zero conflicts. **agent-17** inherits request through refund_agent and approve through shift_lead → finance_review. The proposed removal is shift_lead because removing refund_agent would lose protected read access.
+
+**Operational decision**  
+The IAM analyst asks the refunds manager whether the supervisor assignment is still required. Check for transaction-level restrictions before classifying a control failure. After an approved change, rerun a fresh export and verify read access remains and the conflict is gone.
+
+**Try the fictional airline case**
+
+```sh
+python3 case_study.py --html > case-report.html
+```
+
+[Input CSV](case.csv) · [Policy and cutoff](case.json) · [Expected evidence](case-result.json) · [Decision test](test_case.py)
+
+<details>
+<summary>Using an operational export</summary>
+
+Join a role assignment export with the application permission catalog and last-use records. Pseudonymize account IDs consistently. Keep direct assignments in the CSV and role inheritance in the policy. Use one resource scope per run.
+
+Match the example headers and update the policy cutoff to the export time. Keep sensitive files outside this repository. Run locally with Python 3.11 or later.
+
+```sh
+python3 case_study.py --csv /path/to/export.csv --policy /path/to/policy.json > /path/to/result.json
+```
+
+The sample snapshot is December 1, 2026 at 12:00 UTC. This is a read-only exercise with fictional records. The script does not connect to enterprise systems or apply changes.
+
+</details>
+
 ## Nested access and least-disruptive remediation
 
 Direct grants reveal **30 identities** with conflicting duties. Expanding nested roles finds **71**, including **41** missed by the direct check.
