@@ -1,118 +1,112 @@
 # Access Review
 
-Find unusual privileges within teams and separate stale grants from conflicting duties.
+[![Python checks](https://github.com/VinayK88/Access-Review/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/VinayK88/Access-Review/actions/workflows/tests.yml) &nbsp; **Python 3.11+** · Standard library · Offline · Read-only
 
-![Team × policy matrix and sensitivity across five settings](scenario.svg)
+Trace inherited permissions, spot conflicting duties and compare ways to remove access while preserving essential grants.
 
-[Dashboard build and tests](https://github.com/VinayK88/Access-Review/actions/workflows/tests.yml) · [Analysis](studio.py) · [Scenario tests](test_studio.py) · [CSV format](sample.csv)
+[Quick start](#quick-start) · [Dashboard](#interactive-dashboard) · [Benchmark](#synthetic-benchmark) · [Your data](#use-your-own-data) · [Reference](#technical-reference)
 
-## Field example · Refund approval conflict
+![Agent 17 can request a refund through refund_agent and approve it through shift_lead and finance_review.](case-map.svg)
 
-A ticketing agent changed teams but retained a supervisor role. Can the agent both initiate and approve a refund?
+**Review the supervisor role first.** After a team change, `agent-17` can still request and approve a refund. Removing `shift_lead` would preserve the protected `read` grant. Confirm the business need and transaction controls with the refunds manager before changing access.
 
-The direct check finds zero conflicts. **agent-17** inherits request through refund_agent and approve through shift_lead → finance_review. The proposed removal is shift_lead because removing refund_agent would lose protected read access.
+*Fictional airline case · December 1, 2026 at 12:00 UTC* &nbsp; [Input](case.csv) · [Policy](case.json) · [Evidence](case-result.json)
 
-**Operational decision**  
-The IAM analyst asks the refunds manager whether the supervisor assignment is still required. Check for transaction-level restrictions before classifying a control failure. After an approved change, rerun a fresh export and verify read access remains and the conflict is gone.
-
-**Try the fictional airline case**
-
-```sh
-python3 case_study.py --html > case-report.html
-```
-
-[Input CSV](case.csv) · [Policy and cutoff](case.json) · [Expected evidence](case-result.json) · [Decision test](test_case.py)
-
-<details>
-<summary>Using an operational export</summary>
-
-Join a role assignment export with the application permission catalog and last-use records. Pseudonymize account IDs consistently. Keep direct assignments in the CSV and role inheritance in the policy. Use one resource scope per run.
-
-Match the example headers and update the policy cutoff to the export time. Keep sensitive files outside this repository. Run locally with Python 3.11 or later.
-
-```sh
-python3 case_study.py --csv /path/to/export.csv --policy /path/to/policy.json > /path/to/result.json
-```
-
-The sample snapshot is December 1, 2026 at 12:00 UTC. This is a read-only exercise with fictional records. The script does not connect to enterprise systems or apply changes.
-
-</details>
-
-## Nested access and least-disruptive remediation
-
-Direct grants reveal **30 identities** with conflicting duties. Expanding nested roles finds **71**, including **41** missed by the direct check.
-
-**Synthetic benchmark** · [Methods](analysis_engine.py) · [Results](metrics.json) · [Verification](test_benchmark.py)
-
-The synthetic policy gives admin both request and release, with release inheriting approve. Inspect the paths for each direct grant. The solver removes every route to one conflicting permission, explores both sides of each remaining conflict and memoizes equivalent states. It minimizes lost effective permissions first and removed direct grants second. Protected permissions must survive. A null option means manual review is required.
-
-Role definitions are shared across the snapshot. The solver rejects cycles and can take exponential time with many intersecting conflicts. It only proposes direct grant changes.
-
-<details>
-<summary>Reproduce the comparison or test a different scenario</summary>
-
-Run from the repository root with Python 3.11 or newer.
-
-```sh
-python3 benchmark.py --format input > experiment.json
-python3 benchmark.py experiment.json > evidence.json
-python3 benchmark.py experiment.json --format html > evaluation.html
-python3 -m unittest discover -v
-```
-
-Edit the generated JSON to change assumptions or replace the example records. Open **evaluation.html** to filter the underlying evidence. The GitHub Actions demo archive includes both this report and the original interactive dashboard. Only synthetic inputs belong in public artifacts.
-
-</details>
-
-## Who still needs review if the dormancy window doubles?
-
-Moving from 60 to 120 days reduces the review queue from **146 to 123** across 320 identities. Inspect the remaining users for conflicting duties, inactive accounts and unusual permissions.
-
-These results come from a seeded synthetic dataset as of December 1, 2026 at noon UTC. The model runs locally with Python 3.11+ and the standard library.
-
-## Explore the scenarios
+## Quick start
 
 ```sh
 git clone https://github.com/VinayK88/Access-Review.git
 cd Access-Review
+python3 case_study.py --html > case-report.html
 python3 studio.py > dashboard.html
 ```
 
-Open **dashboard.html** in a browser. Select a setting under **Dormancy threshold**, filter the table by status, then select **Inspect** for the evidence. Export filtered JSON includes all matching pages. The chart and headline numbers always describe the full scenario.
+Open `case-report.html` to inspect the case above or `dashboard.html` to explore a larger synthetic dataset.
 
-You can also download **Access-Review-demo** from a successful GitHub Actions run while the artifact is available. Extract the archive before opening the dashboard.
+**Prefer a ready-made demo?** Open a [successful workflow run](https://github.com/VinayK88/Access-Review/actions/workflows/tests.yml), download `Access-Review-demo` from **Artifacts** and unzip it. The archive also includes the benchmark report and JSON evidence.
 
-### Method and assumptions
+## Interactive dashboard
 
-For every permission, subtract the subject from the team frequency and divide by the other team members. A rate below 15% triggers a rarity flag when at least five peers exist. This includes inactive peers and assumes each team is a useful comparison group. Rarity alone cannot establish misuse. Priority covers inactive accounts and payment conflicts. The heatmap counts overlapping flags.
+Change the **Dormancy threshold** from 60 to 120 days. The queue falls from **146 to 123** of 320 identities. Inspect an active user with recent grants to see why a conflict can survive either threshold.
 
-Top eight teams by total rule hits. Peer rarity requires five other accounts. Validate business need before revoking access.
+[![Team × policy matrix and sensitivity across five settings. Synthetic dashboard preview.](scenario.svg)](scenario.svg)
 
-### Reproduce or replace the dataset
+Choose a setting, filter the queue and select **Inspect** to see the evidence. **Export filtered JSON** includes matches from every page. The charts always show the full scenario.
+
+<details>
+<summary>How to read the chart and reproduce the dashboard</summary>
+
+The heatmap counts each matching rule, so a user can contribute to multiple cells. A permission is rare when fewer than 15% of at least five other team members hold it. The comparison includes inactive peers. Check that the team is an appropriate peer group.
 
 ```sh
 python3 studio.py --format csv > demo.csv
 python3 studio.py demo.csv --as-of 2026-12-01T12:00:00Z > replay.html
 python3 studio.py --format json > scenarios.json
 python3 figure.py > scenario.svg
-python3 -m unittest discover -v
 ```
 
-For a local export, substitute its filename and actual cutoff. The dashboard embeds evidence for all five settings, even when filters hide rows. Keep real reports private. For large inputs, start with a bounded cohort because the browser loads all scenarios into memory.
+[Scenario model](studio.py) · [Dashboard template](template.html) · [Visual generator](figure.py) · [Scenario tests](test_studio.py)
 
----
+</details>
 
-## Single-snapshot CLI
+## Synthetic benchmark
 
-The smaller [sample.csv](sample.csv) below is a separate worked example for checking individual decisions by hand.
+### How many conflicts do direct grants miss?
 
-![Accounts by review reason. Synthetic data from the included CSV.](preview.svg)
+| Permission check | Identities with conflicting duties |
+| --- | ---: |
+| Direct grants only | 30 |
+| Direct and inherited grants | 71 |
 
-**Identity governance** · Python 3.11+ · Standard library · Offline
+**41 additional identities** have conflicts that only appear after expanding roles. This comparison uses the synthetic role hierarchy. The dashboard above evaluates the grants present in the CSV.
 
-## What the sample reveals
+[Results](metrics.json) · [Algorithm](analysis_engine.py) · [Tests](test_benchmark.py)
 
-The finance account **u1** used both grants recently. A dormancy check alone would miss its ability to request and approve the same payment. **u2** needs an offboarding check first, even though its export grant is also stale.
+<details>
+<summary>Method, assumptions and reproduction steps</summary>
+
+The engine expands each role into its effective permissions and retains a shortest path from each grant. To resolve a conflict, it tests removing all routes to either permission. It minimizes effective permissions lost, then direct grants removed, while preserving protected access. A null recommendation requires manual review.
+
+**Limits**  
+Role definitions apply to the entire export. Cycles are rejected. Overlapping conflicts can make the search exponential. A permission combination alone cannot establish misuse.
+
+```sh
+python3 benchmark.py --format input > experiment.json
+python3 benchmark.py experiment.json > evidence.json
+python3 benchmark.py experiment.json --format html > evaluation.html
+```
+
+Edit `experiment.json` to change the data or assumptions, then rerun the last two commands. Open `evaluation.html` to filter the evidence.
+
+</details>
+
+## Use your own data
+
+For the nested case, supply direct assignments in the CSV and map role inheritance, conflicting pairs and protected grants in the policy. Use one application scope per run. For the dashboard and snapshot CLI, supply effective grants. Each user and permission pair must be unique. Use `active`, `departed` or `suspended` and a last-use timestamp. Never-used grants need separate treatment.
+
+```csv
+user,team,status,permission,last_used
+```
+
+Match [case.csv](case.csv) and adapt [case.json](case.json) to your export. Set `as_of` to the snapshot time. Include a UTC offset or `Z` on every timestamp.
+
+```sh
+python3 case_study.py --csv /path/to/export.csv --policy /path/to/policy.json > result.json
+```
+
+> [!IMPORTANT]
+> Keep real exports and generated reports outside public repositories. HTML reports contain the underlying evidence even when rows are hidden. These tools work on local files and do not change live systems.
+
+## Technical reference
+
+<details>
+<summary>Single-snapshot CLI, sample output and exit codes</summary>
+
+The [small sample](sample.csv) is separate from the airline case and the larger dashboard.
+
+![Snapshot report for Access Review](preview.svg)
+
+The finance account **u1** recently used both grants. Checking dormancy alone would miss its conflicting duties. **u2** needs an offboarding check first, even though its export grant is also stale.
 
 | Account | Request | Approve | Export | Read | Admin |
 | --- | :---: | :---: | :---: | :---: | :---: |
@@ -123,45 +117,36 @@ The finance account **u1** used both grants recently. A dormancy check alone wou
 
 The matrix shows grant usage. Account status is checked separately, so a recently used grant on a departed account still triggers review.
 
-### Run the snapshot report
+The snapshot flags inactive accounts, request and approve conflicts, and grants unused for at least 90 days. An account can trigger several rules.
 
 ```sh
 python3 access_review.py --format html > report.html
-```
-
-Open `report.html` locally. Search the queue by user, decision or evidence, expand individual findings and open **Full summary** for the underlying metrics. Filtering leaves the chart unchanged so you can compare a subset with the full snapshot.
-
-## How to read the numbers
-
-Count distinct users per team, then check effective grants together. A user can appear in several bars. Each bar uses all accounts as its denominator. The JSON separates the permissions to review from the duties that require a business decision.
-
-Supply one effective grant per user and permission with the last use time. Status must be active, departed or suspended. The request and approve pair assumes a single payment system. Split exports by system. Review conflicting duties with the team owner before changing access. Never-used grants require separate handling.
-
-## Analyze your own export
-
-Match the header in [sample.csv](sample.csv). Every field is required. Use timestamps with UTC offsets or Z and set the cutoff to the time of your export.
-
-```csv
-user,team,status,permission,last_used
-```
-
-```sh
+python3 access_review.py --format svg > preview.svg
 python3 access_review.py /path/to/export.csv --as-of 2026-12-01T12:00:00Z --fail-on-findings > findings.json
 ```
 
-| Exit | Meaning |
-| --- | --- |
+Replace the example cutoff with your snapshot time. The chart shows up to eight groups. JSON includes the full analysis.
+
+| Exit code | Meaning |
+| ---: | --- |
 | 0 | Completed successfully |
-| 1 | Review items found with `--fail-on-findings` enabled |
+| 1 | Findings present with `--fail-on-findings` enabled |
 | 2 | Invalid input or arguments |
 
-Keep real exports and reports private. HTML contains the evidence even when a row is filtered out. The tool only reads supplied records. Verify findings with the responsible team before acting.
+[CLI source](access_review.py) · [Renderer](visuals.py) · [Report tests](test_reports.py)
 
-### Reproduce the snapshot visual
+</details>
+
+<details>
+<summary>Verify the case and run the test suite</summary>
 
 ```sh
+python3 case_study.py | diff - case-result.json
 python3 -m unittest discover -v
-python3 access_review.py --format svg > preview.svg
 ```
 
-The [analysis code](access_review.py) computes the metrics used by the [renderer](visuals.py). The [report tests](test_reports.py) compare the checked-in chart with fresh output, check threshold behavior and verify that input labels are escaped. The chart displays up to eight groups. JSON includes the complete analysis.
+The [workflow](.github/workflows/tests.yml) runs unit tests on Python 3.11 and 3.13. A separate browser job uses Playwright to test the dashboard and package the demo. Playwright is only needed for browser testing.
+
+[Case runner](case_study.py) · [Decision test](test_case.py) · [Benchmark runner](benchmark.py) · [Browser checks](browser_check.py)
+
+</details>
