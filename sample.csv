@@ -1,0 +1,6 @@
+user,team,status,permission,last_used
+u1,finance,active,request,2026-11-30T12:00Z
+u1,finance,active,approve,2026-11-29T12:00Z
+u2,sales,departed,export,2026-03-01T12:00Z
+u3,ops,active,read,2026-11-28T12:00Z
+u4,ops,active,admin,2026-09-02T12:00Z
