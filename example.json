@@ -1,0 +1,56 @@
+{
+  "policy": {
+    "as_of": "2026-12-01T12:00:00Z",
+    "inherits": {
+      "refund_agent": [
+        "read",
+        "request"
+      ],
+      "shift_lead": [
+        "finance_review"
+      ],
+      "finance_review": [
+        "approve"
+      ]
+    },
+    "conflicts": [
+      [
+        "request",
+        "approve"
+      ]
+    ],
+    "protected": [
+      "read"
+    ]
+  },
+  "roleAssignments": [
+    {
+      "principalId": "agent-17",
+      "department": "Refunds",
+      "status": "active",
+      "roleDefinitionId": "refund_agent",
+      "lastUsedAt": "2026-12-01T10:10Z"
+    },
+    {
+      "principalId": "agent-17",
+      "department": "Refunds",
+      "status": "active",
+      "roleDefinitionId": "shift_lead",
+      "lastUsedAt": "2026-12-01T11:12Z"
+    },
+    {
+      "principalId": "agent-18",
+      "department": "Refunds",
+      "status": "active",
+      "roleDefinitionId": "refund_agent",
+      "lastUsedAt": "2026-12-01T10:12Z"
+    },
+    {
+      "principalId": "agent-19",
+      "department": "Refunds",
+      "status": "active",
+      "roleDefinitionId": "shift_lead",
+      "lastUsedAt": "2026-12-01T10:08Z"
+    }
+  ]
+}

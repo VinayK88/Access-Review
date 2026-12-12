@@ -1,0 +1,62 @@
+{
+  "target": "Does a reviewer flag the assignment within seven days?",
+  "cutoff": "2025-04-25",
+  "trained": 473,
+  "excluded": 7,
+  "tested": 120,
+  "base_brier": 0.2243,
+  "model_brier": 0.1288,
+  "test_rate": 0.3333,
+  "review_budget": 24,
+  "positives_found": 20,
+  "precision": 0.8333,
+  "calibration": [
+    {
+      "count": 63,
+      "predicted": 0.0894,
+      "observed": 0.0794
+    },
+    {
+      "count": 20,
+      "predicted": 0.2844,
+      "observed": 0.35
+    },
+    {
+      "count": 16,
+      "predicted": 0.4721,
+      "observed": 0.625
+    },
+    {
+      "count": 12,
+      "predicted": 0.708,
+      "observed": 0.75
+    },
+    {
+      "count": 9,
+      "predicted": 0.8693,
+      "observed": 1
+    }
+  ],
+  "model": {
+    "mean": [
+      77.34883720930233,
+      9.520084566596195,
+      49.31712473572939,
+      2.4841437632135306
+    ],
+    "scale": [
+      44.06499720371433,
+      5.631394030286777,
+      28.066985386543706,
+      1.7400463398267303
+    ],
+    "weights": [
+      -1.2896013373169277,
+      0.9114833140797675,
+      0.33568194030252985,
+      -0.9312692552078677,
+      0.7350373671054765
+    ],
+    "prevalence": 0.28752642706131076
+  }
+}
