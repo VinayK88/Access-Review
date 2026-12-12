@@ -6,6 +6,32 @@ Find unusual privileges within teams and separate stale grants from conflicting 
 
 [Dashboard build and tests](https://github.com/VinayK88/Access-Review/actions/workflows/tests.yml) · [Analysis](studio.py) · [Scenario tests](test_studio.py) · [CSV format](sample.csv)
 
+## Nested access and least-disruptive remediation
+
+Direct grants reveal **30 identities** with conflicting duties. Expanding nested roles finds **71**, including **41** missed by the direct check.
+
+**Synthetic benchmark** · [Methods](analysis_engine.py) · [Results](metrics.json) · [Verification](test_benchmark.py)
+
+The synthetic policy gives admin both request and release, with release inheriting approve. Inspect the paths for each direct grant. The solver removes every route to one conflicting permission, explores both sides of each remaining conflict and memoizes equivalent states. It minimizes lost effective permissions first and removed direct grants second. Protected permissions must survive. A null option means manual review is required.
+
+Role definitions are shared across the snapshot. The solver rejects cycles and can take exponential time with many intersecting conflicts. It only proposes direct grant changes.
+
+<details>
+<summary>Reproduce the comparison or test a different scenario</summary>
+
+Run from the repository root with Python 3.11 or newer.
+
+```sh
+python3 benchmark.py --format input > experiment.json
+python3 benchmark.py experiment.json > evidence.json
+python3 benchmark.py experiment.json --format html > evaluation.html
+python3 -m unittest discover -v
+```
+
+Edit the generated JSON to change assumptions or replace the example records. Open **evaluation.html** to filter the underlying evidence. The GitHub Actions demo archive includes both this report and the original interactive dashboard. Only synthetic inputs belong in public artifacts.
+
+</details>
+
 ## Who still needs review if the dormancy window doubles?
 
 Moving from 60 to 120 days reduces the review queue from **146 to 123** across 320 identities. Inspect the remaining users for conflicting duties, inactive accounts and unusual permissions.
